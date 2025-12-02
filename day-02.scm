@@ -23,7 +23,7 @@
           (list->string (reverse buf))
           (loop (cons c buf))))))
 
-(define (invalid-product-id? n)
+(define (part1-invalid-product-id? n)
   (let* ((s (number->string n))
          (len (string-length s)))
     (if (equal? 0 (modulo len 2))
@@ -32,25 +32,71 @@
                   (substring s half-len len)))
         #f)))
 
-(define (find-invalid-product-ids start end)
+(define (string-mul s n)
+  (let loop ((remaining n)
+             (acc '()))
+    (if (equal? 0 remaining) (apply string-append acc)
+        (loop (- remaining 1) (cons s acc)))))
+
+(define (divisors n)
+  (let ((top (floor (/ n 2))))
+    (let loop ((acc '())
+               (cur 1))
+      (if (< top cur)
+          acc
+          (loop
+           (if (equal? 0 (modulo n cur))
+               (cons cur acc)
+               acc)
+           (+ 1 cur))))))
+
+(define (exists? pred coll)
+  (cond
+   ((null? coll) #f)
+   ((pred (car coll)) #t)
+   (else (exists? pred (cdr coll)))))
+
+(define (part2-invalid-product-id? n)
+  (let* ((s (number->string n))
+         (len (string-length s))
+         (len-divisors (divisors len)))
+    (exists?
+     (lambda (repeated-seq-len)
+       (let ((seq-count (/ len repeated-seq-len)))
+         (equal? (string-mul (substring s 0 repeated-seq-len) seq-count)
+                 s)))
+     len-divisors)))
+
+(define (find-invalid-product-ids invalid-product-id? start end)
   (let loop ((cur start)
              (acc '()))
     (if (< end cur)
         acc
         (loop (+ 1 cur) (if (invalid-product-id? cur) (cons cur acc) acc)))))
 
-(define (part-1 input-port)
+(define (part input-port invalid-product-id?)
   (let loop-id-ranges ((sum-of-invalids 0))
     (let ((range (parse-range (read-until-delimeter input-port))))
       (if (equal? '(#f . #f) range)
           sum-of-invalids
           (loop-id-ranges
            (+ sum-of-invalids
-              (fold + 0 (find-invalid-product-ids (car range)
+              (fold + 0 (find-invalid-product-ids invalid-product-id?
+                                                  (car range)
                                                   (cdr range)))))))))
 
-(let ((input-path "day-02.txt"))
+(define (part-1 input-port)
+  (part input-port part1-invalid-product-id?))
+
+(define (part-2 input-port)
+  (part input-port part2-invalid-product-id?))
+
+(let ((input-path "day-02-full.txt"))
   (let ((f (open-input-file input-path)))
     (display (part-1 f))
+    (newline)
+    (close-port f))
+  (let ((f (open-input-file input-path)))
+    (display (part-2 f))
     (newline)
     (close-port f)))
