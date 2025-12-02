@@ -47,7 +47,7 @@
                  (next-zeros (cdr nd-and-zs)))
             (loop next-dial next-zeros))))))
 
-(let ((input-path "day-01-full.txt"))
+(let ((input-path "day-01.txt"))
   (let ((f (open-input-file input-path)))
     (display (part-1 f))
     (newline)
