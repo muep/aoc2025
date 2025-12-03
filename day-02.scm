@@ -91,7 +91,7 @@
 (define (part-2 input-port)
   (part input-port part2-invalid-product-id?))
 
-(let ((input-path "day-02-full.txt"))
+(let ((input-path "day-02.txt"))
   (let ((f (open-input-file input-path)))
     (display (part-1 f))
     (newline)
